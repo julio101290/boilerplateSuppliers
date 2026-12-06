@@ -2,32 +2,37 @@
 
 $routes->group('admin', function ($routes) {
 
-
-
-
-
-
-    
-    $routes->resource('proveedores', [
-        'filter' => 'permission:proveedores-permission',
-        'controller' => 'ProveedoresController',
-        'except' => 'show',
+    // =========================================================================
+    // CATÁLOGO DE PROVEEDORES (COMPRAS)
+    // =========================================================================
+    $routes->group('proveedores', [
         'namespace' => 'julio101290\boilerplatesuppliers\Controllers',
-    ]);
+        'filter' => 'permission:proveedores-permission',
+            ], static function ($routes) {
+                // Listado / DataTable (Ver)
+                $routes->get('', 'ProveedoresController::index');
 
-    $routes->post('proveedores/save'
-                , 'ProveedoresController::save'
-                ,['namespace' => 'julio101290\boilerplatesuppliers\Controllers']
-                );
+                // Consulta de ficha individual (Ver / Editar)
+                $routes->post('getProveedores', 'ProveedoresController::getProveedores');
 
-    $routes->post('proveedores/getProveedores'
-                    , 'ProveedoresController::getProveedores'
-                    ,['namespace' => 'julio101290\boilerplatesuppliers\Controllers']
-                    );
+                // Guardar (valida proveedores-create o proveedores-update en el controlador)
+                $routes->post('save', 'ProveedoresController::save');
 
-    $routes->post('proveedores/getProveedoresAjax'
-                , 'ProveedoresController::getProveedoresAjax'
-                ,['namespace' => 'julio101290\boilerplatesuppliers\Controllers']
-                );
+                // Eliminación lógica (valida proveedores-delete en el controlador)
+                $routes->delete('(:num)', 'ProveedoresController::delete/$1');
 
+                // Historial de modificaciones (valida proveedores-log en el controlador)
+                $routes->get('getLog/(:num)', 'ProveedoresController::getLog/$1');
+            });
+
+    // Buscador Select2 reutilizable desde Requisiciones, Cotizaciones y Órdenes de Compra
+    // (fuera del filtro de proveedores-permission para que compradores sin acceso al CRUD puedan buscar)
+    $routes->post(
+            'proveedores/getProveedoresAjax',
+            'ProveedoresController::getProveedoresAjax',
+            [
+                'filter' => 'login',
+                'namespace' => 'julio101290\boilerplatesuppliers\Controllers',
+            ]
+    );
 });

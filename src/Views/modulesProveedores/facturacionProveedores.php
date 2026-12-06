@@ -1,138 +1,65 @@
-<p>
-<h3>Facturación MX</h3>
-
-
-<div class="form-group row">
-    <label for="razonSocial" class="col-sm-2 col-form-label">
-    <?= lang('proveedores.fields.razonSocial') ?>
-    </label>
-    <div class="col-sm-10">
-        <div class="input-group">
+<div class="row">
+    <div class="col-md-8 form-group">
+        <label for="razonSocial" class="small font-weight-bold"><?= lang('proveedores.fields.razonSocial') ?></label>
+        <div class="input-group input-group-sm">
             <div class="input-group-prepend">
-                <span class="input-group-text"><i class="fas fa-pencil-alt"></i></span>
+                <span class="input-group-text"><i class="fas fa-building"></i></span>
             </div>
-            <input type="text" name="razonSocial" id="razonSocial" class="form-control form-controlProveedores <?= session('error.direction') ? 'is-invalid' : '' ?>" value="<?= old('razonSocial') ?>" placeholder="Razón Social" autocomplete="off">
+            <input type="text" name="razonSocial" id="razonSocial" class="form-control form-controlProveedores" placeholder="Razón Social tal como aparece en la CSF" maxlength="512">
+        </div>
+    </div>
+
+    <div class="col-md-4 form-group">
+        <label for="taxID" class="small font-weight-bold"><?= lang('proveedores.fields.taxID') ?></label>
+        <div class="input-group input-group-sm">
+            <div class="input-group-prepend">
+                <span class="input-group-text"><i class="fas fa-id-card"></i></span>
+            </div>
+            <input type="text" name="taxID" id="taxID" class="form-control form-controlProveedores text-uppercase" placeholder="RFC / Tax ID" maxlength="64">
         </div>
     </div>
 </div>
 
-<div class="form-group row">
-    <label for="taxID" class="col-sm-2 col-form-label">
-        <?= lang('proveedores.fields.taxID') ?>
-    </label>
-    <div class="col-sm-10">
-        <div class="input-group">
-            <div class="input-group-prepend">
-                <span class="input-group-text"><i class="fas fa-pencil-alt"></i></span>
-            </div>
-            <input type="text" name="taxID" id="taxID" class="form-control form-controlProveedores<?= session('error.taxID') ? 'is-invalid' : '' ?>" value="<?= old('taxID') ?>" placeholder="<?= lang('proveedores.fields.taxID') ?>" autocomplete="off">
-        </div>
+<div class="row">
+    <div class="col-md-6 form-group">
+        <label for="regimenFiscal" class="small font-weight-bold"><?= lang('proveedores.fields.regimenFiscal') ?></label>
+        <select class="form-control regimenFiscal form-controlProveedores" name="regimenFiscal" id="regimenFiscal">
+            <option value="0"><?= lang('proveedores.fields.seleccioneRegimenFiscal') ?></option>
+            <?php foreach ($regimenFiscal as $value): ?>
+                <option value="<?= esc($value->id()) ?>"><?= esc($value->id() . ' - ' . $value->texto()) ?></option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+
+    <div class="col-md-6 form-group">
+        <label for="usoCFDI" class="small font-weight-bold"><?= lang('proveedores.fields.usoCFDI') ?></label>
+        <select class="form-control usoCFDI form-controlProveedores" name="usoCFDI" id="usoCFDI">
+            <option value="0"><?= lang('proveedores.fields.seleccioneUsoDelCFDI') ?></option>
+            <?php foreach ($usoCFDI as $value): ?>
+                <option value="<?= esc($value->id()) ?>"><?= esc($value->id() . ' - ' . $value->texto()) ?></option>
+            <?php endforeach; ?>
+        </select>
     </div>
 </div>
 
+<div class="row">
+    <div class="col-md-6 form-group">
+        <label for="formaPago" class="small font-weight-bold"><?= lang('proveedores.fields.formasDePago') ?></label>
+        <select class="form-control formaPago form-controlProveedores" name="formaPago" id="formaPago">
+            <option value="0"><?= lang('proveedores.fields.seleccioneFormaDePago') ?></option>
+            <?php foreach ($formaPago as $value): ?>
+                <option value="<?= esc($value->id()) ?>"><?= esc($value->id() . ' - ' . $value->texto()) ?></option>
+            <?php endforeach; ?>
+        </select>
+    </div>
 
-<div class="form-group row">
-    <label for="formaPago" class="col-sm-2 col-form-label"><?= lang('proveedores.fields.formasDePago') ?></label>
-    <div class="col-sm-10">
-        <div class="input-group">
-            <div class="input-group-prepend">
-                <span class="input-group-text"><i class="fas fa-pencil-alt"></i></span>
-            </div>
-
-            <select class="form-control formaPago form-controlProveedores" name="formaPago" id="formaPago" style="width:80%;">
-                <option value="0"><?= lang('proveedores.fields.seleccioneFormaDePago') ?></option>
-                <?php
-
-                foreach ($formaPago as $key => $value) {
-
-                    echo "<option value='".$value->id()."'>".$value->id()." - ". $value->texto();
-                }
-
-                ?>
-
-            </select>
-
-        </div>
+    <div class="col-md-6 form-group">
+        <label for="metodoPago" class="small font-weight-bold"><?= lang('proveedores.fields.metodoDePago') ?></label>
+        <select class="form-control metodoPago form-controlProveedores" name="metodoPago" id="metodoPago">
+            <option value="0"><?= lang('proveedores.fields.seleccioneMetodoDePago') ?></option>
+            <?php foreach ($metodoPago as $value): ?>
+                <option value="<?= esc($value->id()) ?>"><?= esc($value->id() . ' - ' . $value->texto()) ?></option>
+            <?php endforeach; ?>
+        </select>
     </div>
 </div>
-
-
-<div class="form-group row">
-    <label for="metodoPago" class="col-sm-2 col-form-label"><?= lang('proveedores.fields.metodoDePago') ?></label>
-    <div class="col-sm-10">
-        <div class="input-group">
-            <div class="input-group-prepend">
-                <span class="input-group-text"><i class="fas fa-pencil-alt"></i></span>
-            </div>
-
-            <select class="form-control metodoPago form-controlProveedores" name="metodoPago" id="metodoPago" style="width:80%;">
-                <option value="0"><?= lang('proveedores.fields.seleccioneMetodoDePago') ?></option>
-                <?php
-
-                foreach ($metodoPago as $key => $value) {
-
-                    echo "<option value='".$value->id()."'>".$value->id()." - ". $value->texto();
-                }
-
-                ?>
-
-            </select>
-
-        </div>
-    </div>
-</div>
-
-<div class="form-group row">
-    <label for="usoCFDI" class="col-sm-2 col-form-label"><?= lang('proveedores.fields.usoCFDI') ?></label>
-    <div class="col-sm-10">
-        <div class="input-group">
-            <div class="input-group-prepend">
-                <span class="input-group-text"><i class="fas fa-pencil-alt"></i></span>
-            </div>
-
-            <select class="form-control usoCFDI form-controlProveedores" name="usoCFDI" id="usoCFDI" style="width:80%;">
-                <option value="0"><?= lang('proveedores.fields.seleccioneUsoDelCFDI') ?></option>
-                <?php
-
-                foreach ($usoCFDI as $key => $value) {
-
-                    echo "<option value='".$value->id()."'>".$value->id()." - ". $value->texto();
-
-                }
-
-                ?>
-
-            </select>
-
-        </div>
-    </div>
-</div>
-
-
-<div class="form-group row">
-    <label for="usoCFDI" class="col-sm-2 col-form-label"><?= lang('proveedores.fields.regimenFiscal') ?></label>
-    <div class="col-sm-10">
-        <div class="input-group">
-            <div class="input-group-prepend">
-                <span class="input-group-text"><i class="fas fa-pencil-alt"></i></span>
-            </div>
-
-            <select class="form-control regimenFiscal form-controlProveedores" name="regimenFiscal" id="regimenFiscal" style="width:80%;">
-                <option value="0"><?= lang('proveedores.fields.seleccioneRegimenFiscal') ?></option>
-                <?php
-
-                foreach ($regimenFiscal as $key => $value) {
-
-                    echo "<option value='".$value->id()."'>".$value->id()." - ". $value->texto();
-
-                }
-
-                ?>
-
-            </select>
-
-        </div>
-    </div>
-</div>
-
-</p>

@@ -3,12 +3,12 @@
 namespace julio101290\boilerplatesuppliers\Commands;
 
 use CodeIgniter\CLI\BaseCommand;
-use Config\Database;
-use Config\Autoload;
 use CodeIgniter\CLI\CLI;
+use Config\Autoload;
+use Config\Database;
 
 /**
- * Class InstallCommand.
+ * Class InstallCommandSuppliers.
  */
 class InstallCommandSuppliers extends BaseCommand
 {
@@ -18,7 +18,7 @@ class InstallCommandSuppliers extends BaseCommand
      *
      * @var string
      */
-    protected $group = 'boilerplatetypessuppliers';
+    protected $group = 'boilerplatesuppliers';
 
     /**
      * The command's name.
@@ -42,7 +42,7 @@ class InstallCommandSuppliers extends BaseCommand
     protected $usage = 'boilerplatesuppliers:installsuppliers';
 
     /**
-     * The commamd's argument.
+     * The command's arguments.
      *
      * @var array
      */
@@ -55,80 +55,116 @@ class InstallCommandSuppliers extends BaseCommand
      */
     protected $options = [];
 
+    /**
+     * Ruta base del paquete resuelta en tiempo de ejecución.
+     */
+    protected string $sourcePath = '';
+
     //--------------------------------------------------------------------
 
     /**
-     * Displays the help for the spark cli script itself.
+     * Ejecuta la publicación de migraciones, corre migrate y ejecuta el seeder.
      *
      * @param array $params
      */
     public function run(array $params)
     {
         try {
-            
+            helper('filesystem');
+
             $this->determineSourcePath();
-            
             $this->publishMigration();
+
             $this->call('migrate');
-            // then seed data
+
             $seeder = Database::seeder();
             $seeder->call('julio101290\boilerplatesuppliers\Database\Seeds\BoilerplateSuppliers');
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $this->showError($e);
         }
     }
-    
-    protected function publishMigration()
+
+    protected function publishMigration(): void
     {
-        $map = directory_map($this->sourcePath.'/Database/Migrations');
+        $migrationsDir = $this->sourcePath . DIRECTORY_SEPARATOR . 'Database' . DIRECTORY_SEPARATOR . 'Migrations';
 
-        foreach ($map as $file) {
-            $content = file_get_contents("{$this->sourcePath}/Database/Migrations/{$file}");
-            //$content = str_replace('namespace julio101290\boilerplatesettings\Database\Migrations', 'namespace '.APP_NAMESPACE.'\Database\Migrations', $content);
+        CLI::write('  Origen migraciones: ' . $migrationsDir, 'yellow');
 
-            $this->writeFile("Database/Migrations/{$file}", $content);
+        if (!is_dir($migrationsDir)) {
+            CLI::error("No existe el directorio de migraciones: {$migrationsDir}");
+            return;
+        }
+
+        $map = directory_map($migrationsDir, 1);
+
+        if (empty($map) || !is_array($map)) {
+            CLI::write('  No se encontraron migraciones para publicar.', 'yellow');
+            return;
+        }
+
+        $files = array_values(array_filter($map, static fn ($file): bool => is_string($file) && str_ends_with($file, '.php')));
+        sort($files);
+
+        foreach ($files as $file) {
+            $fullSource = $migrationsDir . DIRECTORY_SEPARATOR . $file;
+            $content    = file_get_contents($fullSource);
+
+            if ($content === false) {
+                CLI::error("No se pudo leer: {$fullSource}");
+                continue;
+            }
+
+            // Garantiza que la migración copiada a app/ tenga el namespace App\Database\Migrations
+            $content = str_replace(
+                'namespace julio101290\boilerplatesuppliers\Database\Migrations',
+                'namespace ' . APP_NAMESPACE . '\Database\Migrations',
+                $content
+            );
+
+            $this->writeFile('Database/Migrations/' . $file, $content);
         }
     }
-    
-    
-     protected function determineSourcePath()
-    {
-        $this->sourcePath = realpath(__DIR__.'/../');
 
-        if ($this->sourcePath == '/' || empty($this->sourcePath)) {
+    protected function determineSourcePath(): void
+    {
+        $resolved = realpath(__DIR__ . '/..');
+
+        if ($resolved === false || $resolved === '/' || empty($resolved)) {
             CLI::error('Unable to determine the correct source directory. Bailing.');
-            exit();
+            exit(EXIT_ERROR);
         }
+
+        $this->sourcePath = $resolved;
     }
-    
-        /**
-     * Write a file, catching any exceptions and showing a
-     * nicely formatted error.
-     *
-     * @param string $path
-     * @param string $content
+
+    /**
+     * Write a file, catching any errors and showing a nicely formatted message.
      */
-    protected function writeFile(string $path, string $content)
+    protected function writeFile(string $path, string $content): void
     {
-        $config = new Autoload();
-        $appPath = $config->psr4[APP_NAMESPACE];
+        $config  = new Autoload();
+        $appPath = $config->psr4[APP_NAMESPACE] ?? APPPATH;
 
-        $directory = dirname($appPath.$path);
-
-        if (!is_dir($directory)) {
-            mkdir($directory, 0777, true);
+        // En CI 4.5–4.7 psr4[APP_NAMESPACE] puede ser string o array de rutas
+        if (is_array($appPath)) {
+            $appPath = $appPath[0];
         }
 
-        try {
-            write_file($appPath.$path, $content);
-        } catch (\Exception $e) {
-            $this->showError($e);
-            exit();
+        $appPath   = rtrim($appPath, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        $cleanPath = ltrim($path, '/\\');
+        $fullPath  = $appPath . $cleanPath;
+        $directory = dirname($fullPath);
+
+        if (!is_dir($directory) && !mkdir($directory, 0775, true) && !is_dir($directory)) {
+            CLI::error("No se pudo crear el directorio: {$directory}");
+            exit(EXIT_ERROR);
         }
 
-        $path = str_replace($appPath, '', $path);
+        if (write_file($fullPath, $content) === false) {
+            CLI::error("No se pudo escribir el archivo: {$fullPath}");
+            exit(EXIT_ERROR);
+        }
 
-        CLI::write(CLI::color('  created: ', 'green').$path);
+        CLI::write(CLI::color('  created: ', 'green') . $cleanPath);
     }
-    
 }
