@@ -82,6 +82,12 @@
                                 <th>Contacto</th>
                                 <th><?= lang('proveedores.tabs.commercial') ?></th>
                                 <th><?= lang('proveedores.fields.estatus') ?></th>
+                                <th><?= lang('proveedores.fields.codigo') ?></th>
+                                <th><?= lang('proveedores.fields.razonSocial') ?></th>
+                                <th><?= lang('proveedores.fields.firstname') ?></th>
+                                <th><?= lang('proveedores.fields.lastname') ?></th>
+                                <th><?= lang('proveedores.fields.telefono') ?></th>
+                                <th><?= lang('proveedores.fields.categoria') ?></th>
                                 <th class="text-right"><?= lang('proveedores.fields.actions') ?></th>
                             </tr>
                         </thead>
@@ -97,26 +103,22 @@
 
 <?= $this->section('js') ?>
 <script>
-
-    const PERMISOS_PROVEEDORES = <?=
-json_encode($permisos ?? [
-            'ver' => false,
-            'crear' => false,
-            'actualizar' => false,
-            'borrar' => false,
-            'log' => false,
-                ])
-?>;
+    const PERMISOS_PROVEEDORES = <?= json_encode($permisos ?? [
+        'ver'        => false,
+        'crear'      => false,
+        'actualizar' => false,
+        'borrar'     => false,
+        'log'        => false,
+    ]) ?>;
 
     function escapeHtml(text) {
-        if (text === null || text === undefined)
-            return '';
+        if (text === null || text === undefined) return '';
         return String(text)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
     }
 
     function renderStars(calificacion) {
@@ -124,8 +126,8 @@ json_encode($permisos ?? [
         var html = '<span title="' + score + '/5">';
         for (var i = 1; i <= 5; i++) {
             html += i <= score
-                    ? '<i class="fas fa-star text-warning" style="font-size:0.75rem;"></i>'
-                    : '<i class="far fa-star text-muted" style="font-size:0.75rem;"></i>';
+                ? '<i class="fas fa-star text-warning" style="font-size:0.75rem;"></i>'
+                : '<i class="far fa-star text-muted" style="font-size:0.75rem;"></i>';
         }
         html += '</span>';
         return html;
@@ -144,18 +146,28 @@ json_encode($permisos ?? [
             data: function (d) {
                 d.filtroEmpresa = $('#filtroEmpresa').val();
                 d.filtroEstatus = $('#filtroEstatus').val();
-                d.filtroTipo = $('#filtroTipo').val();
+                d.filtroTipo    = $('#filtroTipo').val();
             }
         },
         columnDefs: [
             {
+                responsivePriority: 2,
+                targets: [2]
+            },
+            {
+                visible: false,
+                searchable: true,
+                targets: [7, 8, 9, 10, 11, 12]
+            },
+            {
                 orderable: false,
                 searchable: false,
-                targets: [7]
+                responsivePriority: 1,
+                targets: [13]
             }
         ],
         columns: [
-            {data: 'id', width: '45px'},
+            { data: 'id', width: '45px' },
             {
                 data: 'nombreEmpresa',
                 render: function (data) {
@@ -215,14 +227,14 @@ json_encode($permisos ?? [
             {
                 data: 'monedaDefault',
                 render: function (data, type, row) {
-                    var moneda = row.monedaDefault || 'MXN';
+                    var moneda  = row.monedaDefault || 'MXN';
                     var credito = parseInt(row.diasCredito, 10) || 0;
                     var entrega = parseInt(row.tiempoEntregaDias, 10) || 0;
 
                     var html = '<div><span class="badge badge-info mr-1">' + escapeHtml(moneda) + '</span>';
                     html += credito > 0
-                            ? '<span class="badge badge-light border">' + credito + ' días créd.</span>'
-                            : '<span class="badge badge-light border">Contado</span>';
+                        ? '<span class="badge badge-light border">' + credito + ' días créd.</span>'
+                        : '<span class="badge badge-light border">Contado</span>';
                     html += '</div>';
 
                     html += '<div class="small text-muted mt-1">';
@@ -246,6 +258,12 @@ json_encode($permisos ?? [
                     return '<span class="badge badge-secondary"><i class="fas fa-pause-circle mr-1"></i><?= lang('proveedores.status.inactivo') ?></span>';
                 }
             },
+            { data: 'codigo' },
+            { data: 'razonSocial' },
+            { data: 'firstname' },
+            { data: 'lastname' },
+            { data: 'telefono' },
+            { data: 'categoria' },
             {
                 data: null,
                 className: 'text-right py-1 align-middle',
@@ -285,12 +303,11 @@ json_encode($permisos ?? [
         tableProveedores.ajax.reload();
     });
 
-    // Cargar datos en modal para editar
     function setProveedoresFormReadOnly(readOnly) {
         $('#form-proveedores')
-                .find('input, select, textarea')
-                .not('#idProveedor')
-                .prop('disabled', readOnly);
+            .find('input, select, textarea')
+            .not('#idProveedor')
+            .prop('disabled', readOnly);
 
         if (readOnly) {
             $('#btnSaveProveedores').hide().prop('disabled', true);
@@ -304,8 +321,8 @@ json_encode($permisos ?? [
         datos.append('idProveedor', idProveedor);
 
         var titulo = readOnly
-                ? '<i class="fas fa-eye mr-1"></i> Detalle Proveedor #' + idProveedor
-                : '<i class="fas fa-edit mr-1"></i> <?= lang('proveedores.edit') ?> #' + idProveedor;
+            ? '<i class="fas fa-eye mr-1"></i> Detalle Proveedor #' + idProveedor
+            : '<i class="fas fa-edit mr-1"></i> <?= lang('proveedores.edit') ?> #' + idProveedor;
 
         $('#modalProveedoresTitle').html(titulo);
         $('#proveedoresTabs a:first').tab('show');
@@ -323,6 +340,7 @@ json_encode($permisos ?? [
                 $('#idProveedor').val(r.id);
                 $('#idEmpresaProveedor').val(r.idEmpresa).trigger('change');
 
+                // Generales y contacto
                 $('#codigo').val(r.codigo || '');
                 $('#nombreComercial').val(r.nombreComercial || '');
                 $('#tipoProveedor').val(r.tipoProveedor || 'nacional');
@@ -347,6 +365,7 @@ json_encode($permisos ?? [
                     $('#birthdate').val("<?= $fecha ?>");
                 }
 
+                // Comerciales
                 $('#monedaDefault').val(r.monedaDefault || 'MXN');
                 $('#diasCredito').val(r.diasCredito ?? 0);
                 $('#limiteCredito').val(r.limiteCredito ?? '0.00');
@@ -355,12 +374,14 @@ json_encode($permisos ?? [
                 $('#calificacion').val(r.calificacion || '5');
                 $('#notas').val(r.notas || '');
 
+                // Bancarios
                 $('#banco').val(r.banco || '');
                 $('#beneficiario').val(r.beneficiario || '');
                 $('#numeroCuenta').val(r.numeroCuenta || '');
                 $('#clabe').val(r.clabe || '');
                 $('#swift').val(r.swift || '');
 
+                // Facturación MX
                 $('#razonSocial').val(r.razonSocial || '');
                 $('#taxID').val(r.taxID || '');
                 $('#formaPago').val(r.formaPago || '0').trigger('change');
@@ -377,10 +398,12 @@ json_encode($permisos ?? [
         });
     }
 
+    // Editar proveedor
     $('.tableProveedores').on('click', '.btnEditProveedores', function () {
         openProveedorModal($(this).attr('idProveedor'), false);
     });
 
+    // Ver detalle (solo lectura)
     $('.tableProveedores').on('click', '.btnViewProveedores', function () {
         openProveedorModal($(this).attr('idProveedor'), true);
     });
@@ -410,8 +433,8 @@ json_encode($permisos ?? [
                     tableProveedores.ajax.reload(null, false);
                 }).fail((error) => {
                     var msg = (error.responseJSON && error.responseJSON.messages && error.responseJSON.messages.error)
-                            ? error.responseJSON.messages.error
-                            : 'Error al eliminar el registro';
+                        ? error.responseJSON.messages.error
+                        : 'Error al eliminar el registro';
                     Toast.fire({
                         icon: 'error',
                         title: msg
@@ -423,7 +446,7 @@ json_encode($permisos ?? [
 
     $(function () {
         if ($.fn.draggable) {
-            $('#modalAddProveedores .modal-dialog').draggable({handle: '.modal-header'});
+            $('#modalAddProveedores .modal-dialog').draggable({ handle: '.modal-header' });
         }
     });
 </script>
